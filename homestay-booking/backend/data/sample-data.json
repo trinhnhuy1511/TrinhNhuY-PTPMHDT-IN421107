@@ -1,0 +1,63 @@
+{
+  "accounts": [
+    { "name": "Chủ nhà NavyStay", "email": "host@navystay.vn", "role": "host", "phone": "0901000001" },
+    { "name": "Nam Nguyễn", "email": "nam.host@navystay.vn", "role": "host", "phone": "0901000002" },
+    { "name": "Khách NavyStay", "email": "guest@navystay.vn", "role": "guest", "phone": "0902000001" },
+    { "name": "Bảo Trần", "email": "bao.guest@navystay.vn", "role": "guest", "phone": "0902000002" },
+    { "name": "Quản trị viên", "email": "admin@navystay.vn", "role": "admin", "phone": "0903000001" }
+  ],
+  "rooms": [
+    {
+      "hostEmail": "host@navystay.vn",
+      "title": "Nhà Gỗ Thông Reo",
+      "location": "Đà Lạt",
+      "address": "Đường Ankroet, Phường 7, Đà Lạt",
+      "description": "Nhà gỗ yên tĩnh giữa rừng thông, có ban công nhìn ra thung lũng và bếp dùng chung.",
+      "price": 1200000,
+      "guests": 4,
+      "bedrooms": 2,
+      "beds": 2,
+      "bathrooms": 1,
+      "amenities": ["Wi-Fi", "Bếp", "Ban công", "Bãi đỗ xe"],
+      "images": ["https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1200&q=80"],
+      "units": [
+        { "name": "Phòng thông", "price": 1200000, "guests": 2, "bedrooms": 1, "beds": 1, "bathrooms": 1 },
+        { "name": "Căn nhà nguyên căn", "price": 2200000, "guests": 4, "bedrooms": 2, "beds": 2, "bathrooms": 1 }
+      ]
+    },
+    {
+      "hostEmail": "host@navystay.vn",
+      "title": "Căn hộ ban công Hồ Tây",
+      "location": "Hà Nội",
+      "address": "Đường Trích Sài, Tây Hồ, Hà Nội",
+      "description": "Căn hộ sáng thoáng gần Hồ Tây, thuận tiện đi bộ ngắm cảnh và khám phá phố cổ.",
+      "price": 950000,
+      "guests": 3,
+      "bedrooms": 1,
+      "beds": 2,
+      "bathrooms": 1,
+      "amenities": ["Wi-Fi", "Điều hòa", "Bếp", "Thang máy"],
+      "images": ["https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80"],
+      "units": [
+        { "name": "Căn hộ view hồ", "price": 950000, "guests": 3, "bedrooms": 1, "beds": 2, "bathrooms": 1 }
+      ]
+    },
+    {
+      "hostEmail": "nam.host@navystay.vn",
+      "title": "Villa Vườn An Bàng",
+      "location": "Hội An",
+      "address": "Đường Hai Bà Trưng, Cẩm An, Hội An",
+      "description": "Villa có sân vườn xanh mát, cách biển An Bàng một quãng đi bộ ngắn.",
+      "price": 1800000,
+      "guests": 6,
+      "bedrooms": 3,
+      "beds": 3,
+      "bathrooms": 2,
+      "amenities": ["Wi-Fi", "Hồ bơi", "Sân vườn", "Bữa sáng"],
+      "images": ["https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=80"],
+      "units": [
+        { "name": "Phòng hướng vườn", "price": 1800000, "guests": 2, "bedrooms": 1, "beds": 1, "bathrooms": 1 }
+      ]
+    }
+  ]
+}
