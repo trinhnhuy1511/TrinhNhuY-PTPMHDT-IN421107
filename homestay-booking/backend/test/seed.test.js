@@ -25,7 +25,7 @@ test('sample data restores five demo accounts and seeds related data idempotentl
     const firstSeed = await seedSampleData(db);
     const secondSeed = await seedSampleData(db);
 
-    assert.deepEqual(firstSeed, { users: 5, rooms: 3, units: 4 });
+    assert.deepEqual(firstSeed, { users: 5, rooms: 12, units: 19 });
     assert.deepEqual(secondSeed, firstSeed);
 
     const users = await db.query('SELECT email, role, password_hash FROM users ORDER BY email');
@@ -38,5 +38,5 @@ test('sample data restores five demo accounts and seeds related data idempotentl
         const result = await db.query(`SELECT COUNT(*) AS count FROM ${table}`);
         return Number(result.rows[0].count);
     }));
-    assert.deepEqual(counts, [3, 4, 2, 1, 2]);
+    assert.deepEqual(counts, [12, 19, 2, 1, 2]);
 });

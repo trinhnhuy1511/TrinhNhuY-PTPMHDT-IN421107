@@ -28,8 +28,8 @@ Backend cần Node.js 22.5 trở lên và PostgreSQL. Frontend cần Node.js 18 
 
 ```powershell
 cd backend
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-# Điền DATABASE_URL, JWT_SECRET và thông tin admin trong .env; không thay .env đang có.
+if (!(Test-Path config\\.env)) { Copy-Item config\\.env.example config\\.env }
+# Điền DATABASE_URL, JWT_SECRET và thông tin admin trong config\\.env; không thay .env đang có.
 npm install
 npm run db:init
 npm run db:migrate:sqlite-users
@@ -41,7 +41,7 @@ Trước đó, tạo database PostgreSQL `navystay` (hoặc chọn tên khác v�
 Lệnh `db:seed` tạo các tài khoản demo chỉ khi email chưa tồn tại và không thay đổi
 mật khẩu của tài khoản đã có. Không chạy seed dữ liệu demo trên database production.
 Nếu không muốn có dữ liệu demo, bỏ qua lệnh này và tạo tài khoản quản trị riêng bằng
-cách đặt `ADMIN_EMAIL` và `ADMIN_PASSWORD` (ít nhất 12 ký tự) trong `.env`, rồi chạy
+cách đặt `ADMIN_EMAIL` và `ADMIN_PASSWORD` (ít nhất 12 ký tự) trong `config/.env`, rồi chạy
 `npm run db:create-admin`.
 
 Mở terminal khác để chạy giao diện:
@@ -67,14 +67,16 @@ npm run build
 ## Cấu trúc backend
 
 - `backend/src/`: Express server, route API, middleware, tiện ích và các lệnh khởi tạo/seed/migrate.
-- `backend/data/`: schema PostgreSQL và fixture JSON cho dữ liệu demo.
+- `backend/data/`: schema PostgreSQL, fixture JSON và SQLite nguồn được giữ lại.
+- `backend/config/`: cấu hình môi trường local và bộ nạp cấu hình.
+- `backend/docker/`: Dockerfile và quy tắc loại trừ build context.
 - `backend/test/`: kiểm thử tích hợp API và seed.
 - Các module chạy được đặt trong `backend/src/`; schema dùng tại `backend/data/schema.sql`.
-- `backend/navystay.db` vẫn được giữ nguyên làm nguồn SQLite cũ; không dùng khi chạy Docker/PostgreSQL.
+- `backend/data/navystay.db` vẫn được giữ nguyên làm nguồn SQLite cũ; không dùng khi chạy Docker/PostgreSQL.
 
-`backend/navystay.db` được giữ làm nguồn nhập tài khoản cũ; sau khi chuyển đổi, ứng dụng không dùng SQLite nữa. Script nhập chỉ chuyển tài khoản và bỏ các reset token cũ. Không xóa database nguồn cho đến khi xác nhận PostgreSQL đã có đủ tài khoản.
+`backend/data/navystay.db` được giữ làm nguồn nhập tài khoản cũ; sau khi chuyển đổi, ứng dụng không dùng SQLite nữa. Script nhập chỉ chuyển tài khoản và bỏ các reset token cũ. Không xóa database nguồn cho đến khi xác nhận PostgreSQL đã có đủ tài khoản.
 
-Không có dữ liệu homestay/đặt phòng trong SQLite nguồn; PostgreSQL bắt đầu các bảng này ở trạng thái trống. Các API phòng, đặt phòng, đánh giá, yêu thích và quản trị đều chạy qua Express và dùng chung PostgreSQL với API xác thực. Cấu hình bí mật chỉ lưu trong `backend/.env`, không đưa vào mã nguồn.
+Không có dữ liệu homestay/đặt phòng trong SQLite nguồn; PostgreSQL bắt đầu các bảng này ở trạng thái trống. Các API phòng, đặt phòng, đánh giá, yêu thích và quản trị đều chạy qua Express và dùng chung PostgreSQL với API xác thực. Cấu hình bí mật chỉ lưu trong `backend/config/.env`, không đưa vào mã nguồn.
 
 Liên kết đặt lại mật khẩu chỉ được trả về trong môi trường phát triển để kiểm thử giao diện; endpoint này trả `503` ở production cho đến khi cấu hình dịch vụ gửi email.
 

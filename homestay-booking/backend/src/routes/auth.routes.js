@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { OAuth2Client } from 'google-auth-library';
+import nodemailer from 'nodemailer';
 import { authenticate } from '../middleware/auth.js';
 import { runInTransaction } from '../db/pool.js';
 import { hashPassword, hashResetToken, signToken, verifyPassword } from '../auth/auth.utils.js';
@@ -24,7 +24,6 @@ function publicUser(row) {
 
 export function createAuthRouter(db) {
     const router = createAsyncRouter();
-    const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
     router.post('/register', async (req, res) => {
         const { name, email, password, role = 'guest', phone = '' } = req.body || {};
@@ -82,57 +81,20 @@ export function createAuthRouter(db) {
         return res.json({ user, token: signToken({ sub: user.id, role: user.role }) });
     });
 
-    router.post('/google', async (req, res) => {
-        const credential = req.body?.credential;
-        if (typeof credential !== 'string' || !credential) {
-            return res.status(400).json({ error: 'Thiếu thông tin đăng nhập Google.' });
-        }
-        if (!process.env.GOOGLE_CLIENT_ID) {
-            return res.status(503).json({ error: 'Backend chưa cấu hình GOOGLE_CLIENT_ID.' });
-        }
-
-        const ticket = await googleClient.verifyIdToken({
-            idToken: credential,
-            audience: process.env.GOOGLE_CLIENT_ID,
-        });
-        const claims = ticket.getPayload();
-        if (!claims?.email || claims.email_verified !== true) {
-            return res.status(401).json({ error: 'Tài khoản Google chưa xác minh email.' });
-        }
-
-        const email = claims.email.trim().toLowerCase();
-        const existing = await db.query(`
-            SELECT id, name, email, role, phone, is_active, created_at
-            FROM users WHERE email = $1
-        `, [email]);
-        let user = existing.rows[0];
-        if (user && !Number(user.is_active)) {
-            return res.status(403).json({ error: 'Tài khoản của bạn đã bị khóa.' });
-        }
-        if (!user) {
-            const inserted = await db.query(`
-                INSERT INTO users (name, email, password_hash, role)
-                VALUES ($1, $2, $3, 'guest')
-                RETURNING id, name, email, role, phone, is_active, created_at
-            `, [
-                claims.name || email.split('@')[0],
-                email,
-                hashPassword(crypto.randomBytes(32).toString('hex')),
-            ]);
-            user = inserted.rows[0];
-        }
-        return res.json({ user, token: signToken({ sub: user.id, role: user.role }) });
-    });
-
     router.post('/forgot-password', async (req, res) => {
         const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(400).json({ error: 'Vui lòng nhập email hợp lệ.' });
         }
-        if (process.env.NODE_ENV === 'production') {
-            return res.status(503).json({
-                error: 'Chức năng đặt lại mật khẩu chưa được cấu hình dịch vụ gửi email.',
-            });
+        const smtpHost = process.env.SMTP_HOST;
+        const smtpUser = process.env.SMTP_USER;
+        const smtpPass = process.env.SMTP_PASS;
+        if (!smtpHost || !smtpUser || !smtpPass) {
+            if (process.env.NODE_ENV === 'production') {
+                return res.status(503).json({
+                    error: 'Chức năng quên mật khẩu chưa được cấu hình dịch vụ gửi email.',
+                });
+            }
         }
 
         const result = await db.query(
@@ -153,9 +115,46 @@ export function createAuthRouter(db) {
         });
 
         const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
+        const resetUrl = `${frontendUrl}/?reset_token=${encodeURIComponent(rawToken)}`;
+        if (!smtpHost || !smtpUser || !smtpPass) {
+            return res.json({
+                message: 'Đã tạo liên kết đặt lại mật khẩu.',
+                reset_url: resetUrl,
+            });
+        }
+        const transporter = nodemailer.createTransport({
+            host: smtpHost,
+            port: Number(process.env.SMTP_PORT || 587),
+            secure: String(process.env.SMTP_SECURE || 'false').toLowerCase() === 'true',
+            auth: {
+                user: smtpUser,
+                pass: smtpPass,
+            },
+        });
+        try {
+            await transporter.sendMail({
+                from: process.env.EMAIL_FROM || smtpUser,
+                to: email,
+                subject: 'Đặt lại mật khẩu NavyStay',
+                text: `Bạn đã yêu cầu đặt lại mật khẩu. Mở liên kết sau trong 1 giờ: ${resetUrl}`,
+                html: `
+                    <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto">
+                        <h2>Đặt lại mật khẩu NavyStay</h2>
+                        <p>Bạn đã yêu cầu đặt lại mật khẩu. Liên kết này chỉ sử dụng một lần và hết hạn sau 1 giờ.</p>
+                        <p><a href="${resetUrl}" style="display:inline-block;padding:12px 18px;background:#1e3a5f;color:#fff;text-decoration:none;border-radius:6px">Đặt lại mật khẩu</a></p>
+                    </div>
+                `,
+            });
+        } catch (error) {
+            await runInTransaction(db, async (client) => {
+                await client.query('DELETE FROM password_reset_tokens WHERE user_id = $1', [result.rows[0].id]);
+            });
+            return res.status(503).json({
+                error: 'Không thể gửi email đặt lại mật khẩu. Vui lòng kiểm tra cấu hình SMTP.',
+            });
+        }
         return res.json({
-            message: 'Đã tạo liên kết đặt lại mật khẩu.',
-            reset_url: `${frontendUrl}/?reset_token=${encodeURIComponent(rawToken)}`,
+            message: 'Liên kết đặt lại mật khẩu đã được gửi đến email của bạn.',
         });
     });
 

@@ -6,10 +6,13 @@ export default function RoomCard({ room, onSelect, searchingDates = false, isFav
         room.images?.[0] ||
         'https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1000&q=80';
 
+    const isSoldOut = Number(room.units_available) === 0;
+
     return (
         <article className="room-card" onClick={() => onSelect(room.id)}>
             <div className="room-img-wrap">
                 <img src={coverImage} alt={room.title} className="room-img" loading="lazy" />
+                {isSoldOut && <span className="room-sold-out">Hết phòng</span>}
                 <span className="room-loc-badge">
                     <MapPin size={13} />
                     {room.location}
@@ -67,6 +70,7 @@ export default function RoomCard({ room, onSelect, searchingDates = false, isFav
                     <button
                         type="button"
                         className="btn btn-primary btn-sm"
+                        disabled={isSoldOut}
                         onClick={(e) => {
                             e.stopPropagation();
                             onSelect(room.id);

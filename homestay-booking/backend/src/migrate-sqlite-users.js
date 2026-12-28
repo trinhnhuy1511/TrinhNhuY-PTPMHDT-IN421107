@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../config/load-env.js';
 import { DatabaseSync } from 'node:sqlite';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,7 +6,7 @@ import { assertDatabaseConfig, pool, runInTransaction } from './db/pool.js';
 import { initializeDatabase } from './db/initialize.js';
 
 export async function migrateSqliteUsers(sourcePath = resolve(
-    process.env.SQLITE_SOURCE || fileURLToPath(new URL('../navystay.db', import.meta.url))
+    process.env.SQLITE_SOURCE || fileURLToPath(new URL('../data/navystay.db', import.meta.url))
 )) {
     assertDatabaseConfig();
     const sqlite = new DatabaseSync(sourcePath, { readOnly: true });

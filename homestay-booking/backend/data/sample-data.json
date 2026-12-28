@@ -58,6 +58,165 @@
       "units": [
         { "name": "Phòng hướng vườn", "price": 1800000, "guests": 2, "bedrooms": 1, "beds": 1, "bathrooms": 1 }
       ]
+    },
+    {
+      "hostEmail": "host@navystay.vn",
+      "title": "Bungalow Rừng U Minh",
+      "location": "Cần Thơ",
+      "address": "Vườn Quốc gia U Minh Hạ, Cần Thơ",
+      "description": "Bungalow gần kênh rạch xanh mát, thích hợp nghỉ dưỡng và khám phá miền Tây.",
+      "price": 850000,
+      "guests": 4,
+      "bedrooms": 1,
+      "beds": 2,
+      "bathrooms": 1,
+      "amenities": ["Wi-Fi", "Bếp", "Ban công", "Bãi đỗ xe"],
+      "images": ["https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=1200&q=80"],
+      "units": [
+        { "name": "Bungalow vườn", "price": 850000, "guests": 4, "bedrooms": 1, "beds": 2, "bathrooms": 1 },
+        { "name": "Bungalow gia đình", "price": 1250000, "guests": 6, "bedrooms": 2, "beds": 3, "bathrooms": 1 }
+      ]
+    },
+    {
+      "hostEmail": "nam.host@navystay.vn",
+      "title": "Penthouse Thành Phố Thủ Đức",
+      "location": "Thành phố Hồ Chí Minh",
+      "address": "Vinhomes Grand Park, Thành phố Thủ Đức",
+      "description": "Căn penthouse hiện đại với view panorama, không gian rộng và đầy đủ tiện nghi.",
+      "price": 2200000,
+      "guests": 6,
+      "bedrooms": 3,
+      "beds": 3,
+      "bathrooms": 2,
+      "amenities": ["Wi-Fi", "Hồ bơi", "Điều hòa", "Thang máy"],
+      "images": ["https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80"],
+      "units": [
+        { "name": "Penthouse Sky", "price": 2200000, "guests": 6, "bedrooms": 3, "beds": 3, "bathrooms": 2 }
+      ]
+    },
+    {
+      "hostEmail": "host@navystay.vn",
+      "title": "Nhà Sàn Mây Núi",
+      "location": "Sa Pa",
+      "address": "Tả Van, Sa Pa, Lào Cai",
+      "description": "Nhà sàn truyền thống nhìn ra ruộng bậc thang và núi rừng Tây Bắc.",
+      "price": 1100000,
+      "guests": 5,
+      "bedrooms": 2,
+      "beds": 3,
+      "bathrooms": 1,
+      "amenities": ["Lò sưởi", "Bếp riêng", "Ban công", "Bữa sáng"],
+      "images": ["https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80"],
+      "units": [
+        { "name": "Phòng ruộng bậc thang", "price": 1100000, "guests": 2, "bedrooms": 1, "beds": 1, "bathrooms": 1 },
+        { "name": "Nhà sàn gia đình", "price": 1750000, "guests": 5, "bedrooms": 2, "beds": 3, "bathrooms": 1 }
+      ]
+    },
+    {
+      "hostEmail": "nam.host@navystay.vn",
+      "title": "Beach House Ông Lang",
+      "location": "Phú Quốc",
+      "address": "Bãi Ông Lang, Phú Quốc, Kiên Giang",
+      "description": "Nhà ven biển mở ra khuôn viên cát trắng, gần nhà hàng và quán cà phê địa phương.",
+      "price": 1600000,
+      "guests": 4,
+      "bedrooms": 2,
+      "beds": 2,
+      "bathrooms": 2,
+      "amenities": ["Gần biển", "Wi-Fi", "Hồ bơi", "Bếp"],
+      "images": ["https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=1200&q=80"],
+      "units": [
+        { "name": "Phòng view biển", "price": 1600000, "guests": 2, "bedrooms": 1, "beds": 1, "bathrooms": 1 },
+        { "name": "Căn nhà biển", "price": 2600000, "guests": 4, "bedrooms": 2, "beds": 2, "bathrooms": 2 }
+      ]
+    },
+    {
+      "hostEmail": "host@navystay.vn",
+      "title": "Căn Hộ Biển Sau",
+      "location": "Vũng Tàu",
+      "address": "Đường Thùy Vân, Bãi Sau, Vũng Tàu",
+      "description": "Căn hộ thoáng mát cách bãi biển vài bước chân, có ban công ngắm hoàng hôn.",
+      "price": 780000,
+      "guests": 3,
+      "bedrooms": 1,
+      "beds": 2,
+      "bathrooms": 1,
+      "amenities": ["Gần biển", "Điều hòa", "Wi-Fi", "Thang máy"],
+      "images": ["https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80"],
+      "units": [
+        { "name": "Căn hộ ban công", "price": 780000, "guests": 3, "bedrooms": 1, "beds": 2, "bathrooms": 1 }
+      ]
+    },
+    {
+      "hostEmail": "nam.host@navystay.vn",
+      "title": "Garden Villa Đà Nẵng",
+      "location": "Đà Nẵng",
+      "address": "Ngũ Hành Sơn, Đà Nẵng",
+      "description": "Villa có khu vườn rộng, hồ bơi riêng và không gian lý tưởng cho nhóm bạn.",
+      "price": 1900000,
+      "guests": 8,
+      "bedrooms": 4,
+      "beds": 4,
+      "bathrooms": 3,
+      "amenities": ["Hồ bơi", "Khu BBQ", "Bếp riêng", "Bãi đỗ xe"],
+      "images": ["https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80"],
+      "units": [
+        { "name": "Phòng garden", "price": 1900000, "guests": 2, "bedrooms": 1, "beds": 1, "bathrooms": 1 },
+        { "name": "Villa nguyên căn", "price": 4200000, "guests": 8, "bedrooms": 4, "beds": 4, "bathrooms": 3 }
+      ]
+    },
+    {
+      "hostEmail": "host@navystay.vn",
+      "title": "Chòi Gỗ Pù Luông",
+      "location": "Thanh Hóa",
+      "address": "Bản Don, Pù Luông, Thanh Hóa",
+      "description": "Chòi gỗ gần ruộng lúa và suối, trải nghiệm yên bình nơi bản làng.",
+      "price": 720000,
+      "guests": 4,
+      "bedrooms": 2,
+      "beds": 2,
+      "bathrooms": 1,
+      "amenities": ["Bếp riêng", "Ban công", "Bếp nướng", "Bữa sáng"],
+      "images": ["https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1200&q=80"],
+      "units": [
+        { "name": "Chòi đôi", "price": 720000, "guests": 2, "bedrooms": 1, "beds": 1, "bathrooms": 1 },
+        { "name": "Chòi gia đình", "price": 980000, "guests": 4, "bedrooms": 2, "beds": 2, "bathrooms": 1 }
+      ]
+    },
+    {
+      "hostEmail": "nam.host@navystay.vn",
+      "title": "Nhà Vườn Hội An Xưa",
+      "location": "Hội An",
+      "address": "Cẩm Châu, Hội An, Quảng Nam",
+      "description": "Ngôi nhà mang phong cách xưa, quanh làn vườn cây xanh và đèn lồng.",
+      "price": 980000,
+      "guests": 4,
+      "bedrooms": 2,
+      "beds": 2,
+      "bathrooms": 1,
+      "amenities": ["Wi-Fi", "Xe đạp", "Sân vườn", "Bếp"],
+      "images": ["https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1200&q=80"],
+      "units": [
+        { "name": "Phòng sân vườn", "price": 980000, "guests": 2, "bedrooms": 1, "beds": 1, "bathrooms": 1 },
+        { "name": "Nhà vườn đôi", "price": 1450000, "guests": 4, "bedrooms": 2, "beds": 2, "bathrooms": 1 }
+      ]
+    },
+    {
+      "hostEmail": "host@navystay.vn",
+      "title": "Loft Trung Tâm Hà Nội",
+      "location": "Hà Nội",
+      "address": "Phố Phan Kế Bính, Ba Đình, Hà Nội",
+      "description": "Căn loft nổi bật gần Hồ Tây và trung tâm, phù hợp chuyến công tác hoặc nghỉ ngắn ngày.",
+      "price": 1300000,
+      "guests": 3,
+      "bedrooms": 1,
+      "beds": 2,
+      "bathrooms": 1,
+      "amenities": ["Wi-Fi", "Điều hòa", "Bếp", "Máy giặt"],
+      "images": ["https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=80"],
+      "units": [
+        { "name": "Loft cửa sổ lớn", "price": 1300000, "guests": 3, "bedrooms": 1, "beds": 2, "bathrooms": 1 }
+      ]
     }
   ]
 }

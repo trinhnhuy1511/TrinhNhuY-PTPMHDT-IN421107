@@ -875,6 +875,36 @@ textarea {
     margin-bottom: 48px;
 }
 
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: -24px 0 48px;
+}
+
+.pagination-btn {
+    min-width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--navy-800);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pagination-btn.active {
+    background: var(--navy-800);
+    border-color: var(--navy-800);
+    color: #ffffff;
+}
+
+.pagination-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
 .room-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -935,6 +965,20 @@ textarea {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    box-shadow: var(--shadow-sm);
+}
+
+.room-sold-out {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 2;
+    background: #b91c1c;
+    color: #ffffff;
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
+    font-size: 0.82rem;
+    font-weight: 800;
     box-shadow: var(--shadow-sm);
 }
 
@@ -2524,4 +2568,7 @@ textarea {
     .table td {
         padding: 10px 8px;
     }
+}
+main {
+    min-height: 100vh;
 }

@@ -145,7 +145,6 @@ export function createRoomsRouter(db) {
             const room = formatRoomRow({ ...row, ...rating });
             const amenity = String(filters.amenity).trim().toLowerCase();
             const matched = availableUnits.filter((unit) => {
-                if (!unit.available) return false;
                 if (filters.bedrooms && Number(filters.bedrooms) > 0 && unit.bedrooms < Number(filters.bedrooms)) return false;
                 if (filters.min_price && Number(filters.min_price) > 0 && unit.price_per_night < Number(filters.min_price)) return false;
                 if (filters.max_price && Number(filters.max_price) > 0 && unit.price_per_night > Number(filters.max_price)) return false;
@@ -154,10 +153,11 @@ export function createRoomsRouter(db) {
                     .some((item) => String(item).toLowerCase().includes(amenity));
             });
             if (!matched.length) return null;
+            const unitsAvailable = matched.filter((unit) => unit.available).length;
             return {
                 ...room,
                 units_total: Number(total.n),
-                units_available: matched.length,
+                units_available: unitsAvailable,
                 min_price: Math.min(...matched.map((unit) => unit.price_per_night)),
                 max_capacity: Math.max(...matched.map((unit) => unit.max_guests)),
             };
@@ -168,7 +168,21 @@ export function createRoomsRouter(db) {
                 b.avg_rating - a.avg_rating || b.review_count - a.review_count
             );
         }
-        return res.json({ rooms: availableRooms });
+        const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 9));
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const total = availableRooms.length;
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+        const safePage = Math.min(page, totalPages);
+        const start = (safePage - 1) * limit;
+        return res.json({
+            rooms: availableRooms.slice(start, start + limit),
+            pagination: {
+                page: safePage,
+                limit,
+                total,
+                total_pages: totalPages,
+            },
+        });
     });
 
     router.get('/host/mine', authenticate(db), requireRole('host'), async (req, res) => {

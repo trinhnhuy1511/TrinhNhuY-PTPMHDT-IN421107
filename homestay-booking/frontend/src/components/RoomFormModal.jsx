@@ -113,11 +113,7 @@ export default function RoomFormModal({ room, onClose, onSaved }) {
                         />
                     </div>
 
-                    <div className="alert alert-info">
-                        Giá, số khách và số giường được nhập riêng cho từng <strong>phòng</strong>. Sau khi lưu homestay,
-                        bạn bấm <strong>Thêm phòng</strong> để tạo các phòng khách có thể đặt.
-                    </div>
-
+                   
                     <div className="field-group">
                         <label className="field-label">Mô tả không gian & trải nghiệm</label>
                         <textarea

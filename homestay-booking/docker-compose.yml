@@ -18,6 +18,7 @@ services:
   seed:
     build:
       context: ./backend
+      dockerfile: docker/Dockerfile
     command: ["npm", "run", "db:seed"]
     environment: &backend-environment
       DATABASE_URL: postgresql://${POSTGRES_USER:-navystay}:${POSTGRES_PASSWORD:-navystay_dev_only}@db:5432/${POSTGRES_DB:-navystay}
@@ -34,6 +35,9 @@ services:
   backend:
     build:
       context: ./backend
+      dockerfile: docker/Dockerfile
+    env_file:
+      - ./backend/config/.env
     environment: *backend-environment
     ports:
       - "127.0.0.1:3001:3001"

@@ -46,6 +46,7 @@ export default function HomePage({ onSelectRoom, notify, favoriteIds = [], onTog
     const today = getTodayLocal();
     const [rooms, setRooms] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [pagination, setPagination] = useState({ page: 1, limit: 9, total: 0, total_pages: 1 });
 
     const [query, setQuery] = useState('');
     const [locationFilter, setLocationFilter] = useState('');
@@ -98,9 +99,12 @@ export default function HomePage({ onSelectRoom, notify, favoriteIds = [], onTog
             }
             if (amVal) params.set('amenity', amVal);
             if (sortVal) params.set('sort', sortVal);
+            params.set('page', String(overrides.page || 1));
+            params.set('limit', '9');
 
             const data = await apiRequest(`/api/rooms?${params.toString()}`);
             setRooms(data.rooms || []);
+            setPagination(data.pagination || { page: 1, limit: 9, total: data.rooms?.length || 0, total_pages: 1 });
         } catch (err) {
             notify(err.message, 'error');
         } finally {
@@ -114,7 +118,7 @@ export default function HomePage({ onSelectRoom, notify, favoriteIds = [], onTog
 
     function handleSearchSubmit(e) {
         e.preventDefault();
-        fetchRooms();
+        fetchRooms({ page: 1 });
     }
 
     function handleReset() {
@@ -186,10 +190,11 @@ export default function HomePage({ onSelectRoom, notify, favoriteIds = [], onTog
                         </div>
 
                         <div className="field-group">
-                            <label className="field-label">
+                            <label htmlFor="home-check-in"className="field-label">
                                 <Calendar size={13} /> Ngày đến
                             </label>
                             <input
+                                id="home-check-in"
                                 type="date"
                                 className="input"
                                 min={today}
@@ -199,10 +204,11 @@ export default function HomePage({ onSelectRoom, notify, favoriteIds = [], onTog
                         </div>
 
                         <div className="field-group">
-                            <label className="field-label">
+                            <label htmlFor="home-check-out" className="field-label">
                                 <Calendar size={13} /> Ngày đi
                             </label>
                             <input
+                                id="home-check-out"
                                 type="date"
                                 className="input"
                                 min={checkIn || today}
@@ -374,7 +380,7 @@ export default function HomePage({ onSelectRoom, notify, favoriteIds = [], onTog
                 {checkIn && checkOut && (
                     <div className="alert alert-info" style={{ marginBottom: 20 }}>
                         Đang hiển thị các homestay <strong>còn trống</strong> từ{' '}
-                        <strong>{checkIn}</strong> đến <strong>{checkOut}</strong> ({rooms.length} phòng phù hợp).
+                        <strong>{checkIn}</strong> đến <strong>{checkOut}</strong> ({pagination.total} homestay phù hợp).
                     </div>
                 )}
 
@@ -395,18 +401,51 @@ export default function HomePage({ onSelectRoom, notify, favoriteIds = [], onTog
                         </button>
                     </div>
                 ) : (
-                    <div className="rooms-grid">
-                        {rooms.map((room) => (
-                            <RoomCard
-                                key={room.id}
-                                room={room}
-                                searchingDates={Boolean(checkIn && checkOut)}
-                                isFavorite={favoriteIds.includes(Number(room.id))}
-                                onToggleFavorite={onToggleFavorite}
-                                onSelect={(id) => onSelectRoom(id, { checkIn, checkOut, guests })}
-                            />
-                        ))}
-                    </div>
+                    <>
+                        <div className="rooms-grid">
+                            {rooms.map((room) => (
+                                <RoomCard
+                                    key={room.id}
+                                    room={room}
+                                    searchingDates={Boolean(checkIn && checkOut)}
+                                    isFavorite={favoriteIds.includes(Number(room.id))}
+                                    onToggleFavorite={onToggleFavorite}
+                                    onSelect={(id) => onSelectRoom(id, { checkIn, checkOut, guests })}
+                                />
+                            ))}
+                        </div>
+                        {pagination.total_pages > 1 && (
+                            <nav className="pagination" aria-label="Phân trang homestay">
+                                <button
+                                    type="button"
+                                    className="pagination-btn"
+                                    disabled={pagination.page <= 1}
+                                    onClick={() => fetchRooms({ page: pagination.page - 1 })}
+                                >
+                                    Trước
+                                </button>
+                                {Array.from({ length: pagination.total_pages }, (_, index) => index + 1).map((page) => (
+                                    <button
+                                        type="button"
+                                        key={page}
+                                        className={`pagination-btn ${pagination.page === page ? 'active' : ''}`}
+                                        aria-current={pagination.page === page ? 'page' : undefined}
+                                        onClick={() => fetchRooms({ page })}
+                                    >
+                                        {page}
+                                    </button>
+                                ))}
+                                <button
+                                    type="button"
+                                    className="pagination-btn"
+                                    disabled={pagination.page >= pagination.total_pages}
+                                    onClick={() => fetchRooms({ page: pagination.page + 1 })}
+                                >
+                                    Sau
+                                </button>
+                            </nav>
+                        )}
+                    </>
                 )}
             </div>
         </>

@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../config/load-env.js';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { assertDatabaseConfig, pool } from './db/pool.js';
