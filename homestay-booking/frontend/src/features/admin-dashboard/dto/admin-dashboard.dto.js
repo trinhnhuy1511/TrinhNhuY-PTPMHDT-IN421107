@@ -1,0 +1,61 @@
+import { z } from 'zod';
+
+const userDtoSchema = z.object({
+  id: z.coerce.number(),
+  name: z.string(),
+  email: z.string(),
+  role: z.string(),
+  is_active: z.union([z.boolean(), z.number()]),
+}).passthrough();
+
+const roomDtoSchema = z.object({
+  id: z.coerce.number(),
+  title: z.string(),
+  location: z.string(),
+  host_name: z.string(),
+}).passthrough();
+
+const reviewDtoSchema = z.object({
+  id: z.coerce.number(),
+  comment: z.string().nullable(),
+  guest_name: z.string(),
+  room_title: z.string(),
+  rating: z.coerce.number(),
+  is_hidden: z.union([z.boolean(), z.number()]),
+}).passthrough();
+
+export const AdminStatsResponseDtoSchema = z.object({
+  stats: z.object({
+    users: z.coerce.number(),
+    homestays: z.coerce.number(),
+    bookings: z.coerce.number(),
+  }).nullable().optional(),
+  revenue_by_month: z.array(z.object({
+    month: z.string(),
+    revenue: z.coerce.number(),
+  }).passthrough()).nullable().optional(),
+});
+
+export const AdminUsersResponseDtoSchema = z.object({
+  users: z.array(userDtoSchema).nullable().optional(),
+});
+
+export const AdminRoomsResponseDtoSchema = z.object({
+  rooms: z.array(roomDtoSchema).nullable().optional(),
+});
+
+export const AdminReviewsResponseDtoSchema = z.object({
+  reviews: z.array(reviewDtoSchema).nullable().optional(),
+});
+
+export const AdminToggleUserResponseDtoSchema = z.object({
+  is_active: z.boolean(),
+});
+
+export const AdminRoomApprovalRequestDtoSchema = z.object({
+  status: z.enum(['approved', 'rejected']),
+});
+
+export const AdminReviewVisibilityRequestDtoSchema = z.object({
+  hidden: z.boolean(),
+});

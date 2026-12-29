@@ -16,7 +16,7 @@ import { createRoomsRouter } from './routes/rooms.routes.js';
 
 const PORT = process.env.PORT || 3001;
 
-export function createApp(db = pool) {
+export function createApp(db = pool, { authObservers } = {}) {
     const app = express();
     const health = createAsyncRouter();
     health.get('/', async (_req, res) => {
@@ -26,7 +26,7 @@ export function createApp(db = pool) {
     app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }));
     app.use(express.json());
     app.use('/api/health', health);
-    app.use('/api/auth', createAuthRouter(db));
+    app.use('/api/auth', createAuthRouter(db, { observers: authObservers }));
     app.use('/api/rooms', createRoomsRouter(db));
     app.use('/api/bookings', createBookingsRouter(db));
     app.use('/api/reviews', createReviewsRouter(db));

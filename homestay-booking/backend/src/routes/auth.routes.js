@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
-import nodemailer from 'nodemailer';
 import { authenticate } from '../middleware/auth.js';
 import { runInTransaction } from '../db/pool.js';
 import { hashPassword, hashResetToken, signToken, verifyPassword } from '../auth/auth.utils.js';
+import { createAuthAuditObserver, createAuthObserverPublisher } from '../auth/auth-events.js';
+import { createPasswordResetDeliveryStrategy } from '../auth/password-reset-delivery.js';
 import { createAsyncRouter } from '../utils/async-router.js';
 
 const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
@@ -22,8 +23,9 @@ function publicUser(row) {
     return user;
 }
 
-export function createAuthRouter(db) {
+export function createAuthRouter(db, { observers = [createAuthAuditObserver()] } = {}) {
     const router = createAsyncRouter();
+    const authEvents = createAuthObserverPublisher(observers);
 
     router.post('/register', async (req, res) => {
         const { name, email, password, role = 'guest', phone = '' } = req.body || {};
@@ -52,7 +54,9 @@ export function createAuthRouter(db) {
                 String(phone || '').trim(),
             ]);
             const user = result.rows[0];
-            return res.status(201).json({ user, token: signToken({ sub: user.id, role: user.role }) });
+            const token = signToken({ sub: user.id, role: user.role });
+            await authEvents.publish({ action: 'register', outcome: 'success', userId: user.id });
+            return res.status(201).json({ user, token });
         } catch (error) {
             if (error.code === '23505') {
                 return res.status(409).json({ error: 'Email này đã được đăng ký.' });
@@ -72,13 +76,17 @@ export function createAuthRouter(db) {
         `, [String(email).trim().toLowerCase()]);
         const row = result.rows[0];
         if (!row || !verifyPassword(String(password), row.password_hash)) {
+            await authEvents.publish({ action: 'login', outcome: 'failure' });
             return res.status(401).json({ error: 'Email hoặc mật khẩu không chính xác.' });
         }
         if (!Number(row.is_active)) {
+            await authEvents.publish({ action: 'login', outcome: 'blocked', userId: row.id });
             return res.status(403).json({ error: 'Tài khoản của bạn đã bị khóa.' });
         }
         const user = publicUser(row);
-        return res.json({ user, token: signToken({ sub: user.id, role: user.role }) });
+        const token = signToken({ sub: user.id, role: user.role });
+        await authEvents.publish({ action: 'login', outcome: 'success', userId: user.id });
+        return res.json({ user, token });
     });
 
     router.post('/forgot-password', async (req, res) => {
@@ -86,15 +94,20 @@ export function createAuthRouter(db) {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(400).json({ error: 'Vui lòng nhập email hợp lệ.' });
         }
-        const smtpHost = process.env.SMTP_HOST;
-        const smtpUser = process.env.SMTP_USER;
-        const smtpPass = process.env.SMTP_PASS;
-        if (!smtpHost || !smtpUser || !smtpPass) {
-            if (process.env.NODE_ENV === 'production') {
-                return res.status(503).json({
-                    error: 'Chức năng quên mật khẩu chưa được cấu hình dịch vụ gửi email.',
-                });
-            }
+        const deliveryStrategy = createPasswordResetDeliveryStrategy({
+            smtpHost: process.env.SMTP_HOST,
+            smtpUser: process.env.SMTP_USER,
+            smtpPass: process.env.SMTP_PASS,
+            smtpPort: process.env.SMTP_PORT,
+            smtpSecure: process.env.SMTP_SECURE,
+            emailFrom: process.env.EMAIL_FROM,
+            nodeEnv: process.env.NODE_ENV,
+        });
+        if (deliveryStrategy.mode === 'unavailable') {
+            await authEvents.publish({ action: 'password_reset_email', outcome: 'unavailable' });
+            return res.status(503).json({
+                error: 'Chức năng quên mật khẩu chưa được cấu hình dịch vụ gửi email.',
+            });
         }
 
         const result = await db.query(
@@ -102,6 +115,7 @@ export function createAuthRouter(db) {
             [email]
         );
         if (!result.rows[0]) {
+            await authEvents.publish({ action: 'password_reset_requested', outcome: 'accepted' });
             return res.json({ message: 'Nếu email tồn tại, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu.' });
         }
 
@@ -116,43 +130,26 @@ export function createAuthRouter(db) {
 
         const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
         const resetUrl = `${frontendUrl}/?reset_token=${encodeURIComponent(rawToken)}`;
-        if (!smtpHost || !smtpUser || !smtpPass) {
+        if (deliveryStrategy.mode === 'development') {
+            await authEvents.publish({ action: 'password_reset_requested', outcome: 'accepted' });
             return res.json({
                 message: 'Đã tạo liên kết đặt lại mật khẩu.',
-                reset_url: resetUrl,
+                ...await deliveryStrategy.deliver({ email, resetUrl }),
             });
         }
-        const transporter = nodemailer.createTransport({
-            host: smtpHost,
-            port: Number(process.env.SMTP_PORT || 587),
-            secure: String(process.env.SMTP_SECURE || 'false').toLowerCase() === 'true',
-            auth: {
-                user: smtpUser,
-                pass: smtpPass,
-            },
-        });
+        const transporter = deliveryStrategy.createTransport();
         try {
-            await transporter.sendMail({
-                from: process.env.EMAIL_FROM || smtpUser,
-                to: email,
-                subject: 'Đặt lại mật khẩu NavyStay',
-                text: `Bạn đã yêu cầu đặt lại mật khẩu. Mở liên kết sau trong 1 giờ: ${resetUrl}`,
-                html: `
-                    <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto">
-                        <h2>Đặt lại mật khẩu NavyStay</h2>
-                        <p>Bạn đã yêu cầu đặt lại mật khẩu. Liên kết này chỉ sử dụng một lần và hết hạn sau 1 giờ.</p>
-                        <p><a href="${resetUrl}" style="display:inline-block;padding:12px 18px;background:#1e3a5f;color:#fff;text-decoration:none;border-radius:6px">Đặt lại mật khẩu</a></p>
-                    </div>
-                `,
-            });
+            await deliveryStrategy.deliver({ transporter, email, resetUrl });
         } catch (error) {
             await runInTransaction(db, async (client) => {
                 await client.query('DELETE FROM password_reset_tokens WHERE user_id = $1', [result.rows[0].id]);
             });
+            await authEvents.publish({ action: 'password_reset_email', outcome: 'failure' });
             return res.status(503).json({
                 error: 'Không thể gửi email đặt lại mật khẩu. Vui lòng kiểm tra cấu hình SMTP.',
             });
         }
+        await authEvents.publish({ action: 'password_reset_requested', outcome: 'accepted' });
         return res.json({
             message: 'Liên kết đặt lại mật khẩu đã được gửi đến email của bạn.',
         });
@@ -192,6 +189,11 @@ export function createAuthRouter(db) {
         if (!userId) {
             return res.status(400).json({ error: 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.' });
         }
+        await authEvents.publish({
+            action: 'password_reset_completed',
+            outcome: 'success',
+            userId,
+        });
         return res.json({ message: 'Đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.' });
     });
 
@@ -207,6 +209,11 @@ export function createAuthRouter(db) {
             WHERE id = $3
             RETURNING id, name, email, role, phone, is_active, created_at
         `, [name.trim(), String(phone || '').trim(), req.user.id]);
+        await authEvents.publish({
+            action: 'profile_updated',
+            outcome: 'success',
+            userId: req.user.id,
+        });
         return res.json({
             user: result.rows[0],
             message: 'Cập nhật thông tin tài khoản thành công!',
@@ -237,6 +244,11 @@ export function createAuthRouter(db) {
             hashPassword(new_password),
             req.user.id,
         ]);
+        await authEvents.publish({
+            action: 'password_changed',
+            outcome: 'success',
+            userId: req.user.id,
+        });
         return res.json({ message: 'Đổi mật khẩu thành công!' });
     });
 

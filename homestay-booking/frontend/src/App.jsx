@@ -1,16 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import Navbar from './components/Navbar.jsx';
-import AuthModal from './components/AuthModal.jsx';
-import AccountProfileModal from './components/AccountProfileModal.jsx';
-import ChangePasswordModal from './components/ChangePasswordModal.jsx';
+import AuthModal from './features/auth/components/AuthModal.jsx';
+import AccountProfileModal from './features/profile/components/AccountProfileModal.jsx';
+import ChangePasswordModal from './features/profile/components/ChangePasswordModal.jsx';
 import HomePage from './pages/HomePage.jsx';
-import RoomDetailPage from './pages/RoomDetailPage.jsx';
-import MyBookingsPage from './pages/MyBookingsPage.jsx';
-import HostDashboardPage from './pages/HostDashboardPage.jsx';
-import FavoriteHomestaysPage from './pages/FavoriteHomestaysPage.jsx';
-import PaymentHistoryPage from './pages/PaymentHistoryPage.jsx';
-import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
-import { apiRequest, getStoredToken, setStoredToken } from './api/client.js';
+import { getStoredToken, setStoredToken } from './api/client.js';
+import useAuth from './features/auth/hooks/useAuth.js';
+import { useFavoriteActions } from './features/favorites/hooks/useFavoriteRooms.js';
+
+const RoomDetailPage = lazy(() => import('./pages/RoomDetailPage.jsx'));
+const MyBookingsPage = lazy(() => import('./pages/MyBookingsPage.jsx'));
+const HostDashboardPage = lazy(() => import('./pages/HostDashboardPage.jsx'));
+const FavoriteHomestaysPage = lazy(() => import('./pages/FavoriteHomestaysPage.jsx'));
+const PaymentHistoryPage = lazy(() => import('./pages/PaymentHistoryPage.jsx'));
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage.jsx'));
 
 const DEFAULT_SHORT_SLUG = '/k7m3x9';
 
@@ -49,6 +52,8 @@ function routeToPath(page, roomId, homeBase = '/') {
 }
 
 export default function App() {
+  const { getCurrentUser } = useAuth();
+  const { listFavoriteIds, toggleFavorite } = useFavoriteActions();
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -122,9 +127,9 @@ export default function App() {
       setAuthChecked(true);
       return;
     }
-    apiRequest('/api/auth/me')
-      .then((data) => {
-        setUser(data.user);
+    getCurrentUser()
+      .then((currentUser) => {
+        setUser(currentUser);
       })
       .catch(() => {
         setStoredToken('');
@@ -143,9 +148,9 @@ export default function App() {
       };
     }
 
-    apiRequest('/api/favorites')
-      .then((data) => {
-        if (active) setFavoriteIds((data.favorites || []).map((room) => Number(room.id)));
+    listFavoriteIds()
+      .then((ids) => {
+        if (active) setFavoriteIds(ids);
       })
       .catch((err) => {
         if (active) notify(err.message, 'error');
@@ -239,7 +244,7 @@ export default function App() {
 
     const isFavorite = favoriteIds.includes(Number(roomId));
     try {
-      await apiRequest(`/api/favorites/${roomId}`, { method: isFavorite ? 'DELETE' : 'POST' });
+      await toggleFavorite(roomId, isFavorite);
       setFavoriteIds((current) => (
         isFavorite
           ? current.filter((id) => id !== Number(roomId))
@@ -263,52 +268,60 @@ export default function App() {
       />
 
       <main style={{ flex: 1 }}>
-        {!authChecked ? (
-          <div className="container" style={{ padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
-            Đang khởi tạo ứng dụng...
-          </div>
-        ) : page === 'home' ? (
-          <HomePage
-            onSelectRoom={handleSelectRoom}
-            notify={notify}
-            favoriteIds={favoriteIds}
-            onToggleFavorite={handleToggleFavorite}
-          />
-        ) : page === 'room-detail' && selectedRoomId ? (
-          <RoomDetailPage
-            roomId={selectedRoomId}
-            initialDates={initialDates}
-            user={user}
-            onBack={() => handleNavigate('home')}
-            onOpenAuth={() => setShowAuthModal(true)}
-            onGoMyBookings={() => handleNavigate('my-bookings')}
-            isFavorite={favoriteIds.includes(Number(selectedRoomId))}
-            onToggleFavorite={handleToggleFavorite}
-            notify={notify}
-          />
-        ) : page === 'my-bookings' && user?.role === 'guest' ? (
-          <MyBookingsPage onSelectRoom={(id) => handleSelectRoom(id)} notify={notify} />
-        ) : page === 'host-dashboard' && user?.role === 'host' ? (
-          <HostDashboardPage onSelectRoom={(id) => handleSelectRoom(id)} notify={notify} />
-        ) : page === 'admin-dashboard' && user?.role === 'admin' ? (
-          <AdminDashboardPage notify={notify} />
-        ) : page === 'favorite-homestays' && user?.role === 'guest' ? (
-          <FavoriteHomestaysPage
-            favoriteIds={favoriteIds}
-            onSelectRoom={(id) => handleSelectRoom(id)}
-            onToggleFavorite={handleToggleFavorite}
-            notify={notify}
-          />
-        ) : page === 'payment-history' && user?.role === 'guest' ? (
-          <PaymentHistoryPage notify={notify} />
-        ) : (
-          <HomePage
-            onSelectRoom={handleSelectRoom}
-            notify={notify}
-            favoriteIds={favoriteIds}
-            onToggleFavorite={handleToggleFavorite}
-          />
-        )}
+        <Suspense
+          fallback={(
+            <div className="container" style={{ padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
+              Đang tải trang...
+            </div>
+          )}
+        >
+          {!authChecked ? (
+            <div className="container" style={{ padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
+              Đang khởi tạo ứng dụng...
+            </div>
+          ) : page === 'home' ? (
+            <HomePage
+              onSelectRoom={handleSelectRoom}
+              notify={notify}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          ) : page === 'room-detail' && selectedRoomId ? (
+            <RoomDetailPage
+              roomId={selectedRoomId}
+              initialDates={initialDates}
+              user={user}
+              onBack={() => handleNavigate('home')}
+              onOpenAuth={() => setShowAuthModal(true)}
+              onGoMyBookings={() => handleNavigate('my-bookings')}
+              isFavorite={favoriteIds.includes(Number(selectedRoomId))}
+              onToggleFavorite={handleToggleFavorite}
+              notify={notify}
+            />
+          ) : page === 'my-bookings' && user?.role === 'guest' ? (
+            <MyBookingsPage onSelectRoom={(id) => handleSelectRoom(id)} notify={notify} />
+          ) : page === 'host-dashboard' && user?.role === 'host' ? (
+            <HostDashboardPage onSelectRoom={(id) => handleSelectRoom(id)} notify={notify} />
+          ) : page === 'admin-dashboard' && user?.role === 'admin' ? (
+            <AdminDashboardPage notify={notify} />
+          ) : page === 'favorite-homestays' && user?.role === 'guest' ? (
+            <FavoriteHomestaysPage
+              favoriteIds={favoriteIds}
+              onSelectRoom={(id) => handleSelectRoom(id)}
+              onToggleFavorite={handleToggleFavorite}
+              notify={notify}
+            />
+          ) : page === 'payment-history' && user?.role === 'guest' ? (
+            <PaymentHistoryPage notify={notify} />
+          ) : (
+            <HomePage
+              onSelectRoom={handleSelectRoom}
+              notify={notify}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          )}
+        </Suspense>
       </main>
 
       <footer className="footer">

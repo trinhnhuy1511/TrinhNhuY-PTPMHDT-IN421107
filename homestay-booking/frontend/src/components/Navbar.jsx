@@ -17,57 +17,12 @@ import {
   DoorOpen,
   ShieldCheck,
 } from 'lucide-react';
-import { apiRequest } from '../api/client.js';
-import { formatDateVN } from '../utils/format.js';
+import useHostNotifications from '../features/host-dashboard/hooks/useHostNotifications.js';
 
 function HostNotifications({ onNavigate }) {
   const [open, setOpen] = useState(false);
-  const [notifications, setNotifications] = useState([]);
-  const [pendingCount, setPendingCount] = useState(0);
-  const [error, setError] = useState('');
+  const { notifications, pendingCount, error } = useHostNotifications();
   const notificationsRef = useRef(null);
-
-  useEffect(() => {
-    let active = true;
-    async function loadNotifications() {
-      try {
-        const data = await apiRequest('/api/bookings/host');
-        if (!active) return;
-        const bookings = data.bookings || [];
-        const items = bookings
-          .filter((booking) => (
-            (booking.status === 'confirmed' && !booking.no_show_at) ||
-            (booking.status === 'checked_in' && booking.checkout_requested)
-          ))
-          .map((booking) => {
-            const checkoutRequested = booking.status === 'checked_in' && booking.checkout_requested;
-            return {
-              id: booking.id,
-              title: checkoutRequested ? 'Khách yêu cầu trả phòng' : 'Đơn chờ nhận phòng',
-              description: `${booking.guest_name} · ${booking.room_title}`,
-              date: checkoutRequested ? booking.checkout_requested_at : booking.check_in,
-              dateLabel: checkoutRequested
-                ? `Yêu cầu lúc ${booking.checkout_requested_at || ''}`
-                : `Nhận phòng ${formatDateVN(booking.check_in)}`,
-              icon: checkoutRequested ? DoorOpen : CalendarCheck,
-            };
-          })
-          .sort((a, b) => String(b.date).localeCompare(String(a.date)));
-        setNotifications(items.slice(0, 6));
-        setPendingCount(items.length);
-        setError('');
-      } catch (err) {
-        if (active) setError(err.message || 'Không thể tải thông báo.');
-      }
-    }
-
-    loadNotifications();
-    const timer = setInterval(loadNotifications, 30000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, []);
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -104,7 +59,7 @@ function HostNotifications({ onNavigate }) {
           ) : notifications.length ? (
             <div className="notification-list">
               {notifications.map((item) => {
-                const Icon = item.icon;
+                const Icon = item.icon === 'checkout' ? DoorOpen : CalendarCheck;
                 return (
                   <button
                     type="button"
