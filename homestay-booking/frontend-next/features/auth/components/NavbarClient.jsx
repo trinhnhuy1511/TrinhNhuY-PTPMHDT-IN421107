@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Building2,
+  Bell,
   CalendarCheck,
   ChevronDown,
   Compass,
@@ -21,6 +22,7 @@ import { logoutAction } from "../actions/auth.actions.js";
 import AuthModalClient from "./AuthModalClient.jsx";
 import AccountProfileModalClient from "../../profile/components/AccountProfileModalClient.jsx";
 import ChangePasswordModalClient from "../../profile/components/ChangePasswordModalClient.jsx";
+import HostNotificationsBell from "../../host-dashboard/components/HostNotificationsBell.jsx";
 
 function roleName(role) {
   return role === "host" ? "Chủ nhà" : role === "admin" ? "Quản trị" : "Khách";
@@ -122,7 +124,9 @@ export default function NavbarClient({ user, sessionError }) {
           )}
           <div className="nav-actions desktop-only">
         {user ? (
-          <div className="account-dropdown-wrap" ref={dropdownRef}>
+              <>
+              {user.role === "host" && <HostNotificationsBell />}
+              <div className="account-dropdown-wrap" ref={dropdownRef}>
             <button
               type="button"
               className="nav-user-pill clickable"
@@ -180,6 +184,7 @@ export default function NavbarClient({ user, sessionError }) {
               </div>
             )}
           </div>
+          </>
         ) : (
           <button type="button" className="btn btn-accent btn-sm" onClick={openAuth}>
             <LogIn size={16} /> Đăng nhập / Đăng ký
@@ -218,6 +223,7 @@ export default function NavbarClient({ user, sessionError }) {
                   </div>
                 </div>
                 <div className="mobile-user-actions">
+                  {user.role === "host" && <button type="button" className="nav-icon-btn" aria-label="Thông báo chủ nhà" onClick={() => go("/quan-ly?tab=bookings")}><Bell size={17} /></button>}
                   <span className={`role-chip ${roleClass}`}>{roleName(user.role)}</span>
                 </div>
               </div>
